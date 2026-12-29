@@ -114,6 +114,7 @@ npm test
 | Products | `GET /api/products/:id` | Auth | Product details |
 | Products | `POST /api/products` | Admin | Create product (+ opening stock ledger entry) |
 | Products | `PUT /api/products/:id` | Admin | Update product |
+| Products | `PATCH /api/products/:id/threshold` | Admin | Update low-stock threshold |
 | Products | `DELETE /api/products/:id` | Admin | Soft-delete (archive) product |
 | Suppliers | `GET /api/suppliers` | Auth | List suppliers & linked product counts |
 | Suppliers | `POST /api/suppliers` | Admin | Add supplier |
@@ -127,19 +128,106 @@ npm test
 | Orders | `PATCH /api/orders/:id/status` | Auth | `pending → confirmed → delivered` |
 | Orders | `POST /api/orders/:id/cancel` | Auth | Cancel & restore stock atomically |
 | Analytics | `GET /api/analytics/summary` | Auth | KPI summary counts & sales |
+| Analytics | `GET /api/analytics/sales?period=` | Auth | `daily`, `weekly`, or `monthly` sales chart data |
 | Analytics | `GET /api/analytics/monthly-sales` | Auth | Monthly revenue & order counts |
+
+### Sample Requests (`curl`)
+
+#### 1. Health Check
+```bash
+curl http://localhost:5000/api/health
+```
+
+#### 2. Login (Get JWT Token)
+```bash
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@smartstock.local","password":"Admin@123"}'
+```
+*(Copy the returned `data.token` and use it as `<TOKEN>` below.)*
+
+#### 3. List Low-Stock Products
+```bash
+curl "http://localhost:5000/api/products?lowStock=true" \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+#### 4. Create a Product (Admin only)
+```bash
+curl -X POST http://localhost:5000/api/products \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sku": "EL-MN-901",
+    "name": "27-inch IPS Monitor",
+    "category": "Electronics",
+    "price": 12499,
+    "stock_qty": 15,
+    "low_stock_threshold": 5,
+    "supplier_id": 1
+  }'
+```
+
+#### 5. Update Low-Stock Threshold (Admin only)
+```bash
+curl -X PATCH http://localhost:5000/api/products/1/threshold \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"low_stock_threshold": 15}'
+```
+
+#### 6. Record Stock In
+```bash
+curl -X POST http://localhost:5000/api/inventory/stock-in \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"product_id": 2, "quantity": 10, "notes": "Restock delivery batch #42"}'
+```
+
+#### 7. Create a Customer Order (Transactional Stock Deduction)
+```bash
+curl -X POST http://localhost:5000/api/orders \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customer_name": "Rohan Enterprises",
+    "items": [
+      { "product_id": 1, "quantity": 2 },
+      { "product_id": 5, "quantity": 5 }
+    ]
+  }'
+```
+
+#### 8. Confirm an Order
+```bash
+curl -X PATCH http://localhost:5000/api/orders/7/status \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "confirmed"}'
+```
+
+#### 9. Cancel an Order (Restores Stock Atomically)
+```bash
+curl -X POST http://localhost:5000/api/orders/7/cancel \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+#### 10. Analytics Summary & Sales Chart (`daily` | `weekly` | `monthly`)
+```bash
+curl http://localhost:5000/api/analytics/summary \
+  -H "Authorization: Bearer <TOKEN>"
+
+curl "http://localhost:5000/api/analytics/sales?period=weekly" \
+  -H "Authorization: Bearer <TOKEN>"
+```
 
 ---
 
 ## What I Would Improve With More Time
 - **Idempotency keys** on `POST /api/orders` so network retries never create duplicate orders.
-- **Database migrations** (e.g., Knex or Flyway) instead of a single init SQL script, plus a separate `supplier_purchases` purchase-order module.
 - **Pagination & sorting** across product, order, and inventory transaction endpoints.
-- **Rate limiting, refresh tokens, and structured logging** (e.g., `pino` + `express-rate-limit`).
-- **AWS Deployment:** Deploy backend/frontend containers on AWS ECS/App Runner with Amazon RDS (MySQL), S3 + CloudFront (optional static hosting), and AWS Secrets Manager for credentials.
+- **Rate limiting and refresh tokens**
+- **AWS Deployment:** Deploy backend/frontend containers on AWS ECS/App Runner with Amazon RDS (MySQL), S3 and AWS Secrets Manager for credentials.
 - **Automated CI & frontend component tests** (GitHub Actions running backend tests and Docker builds on every push).
 
 ---
-
-## AI Tools Used
-- **Antigravity (AI coding assistant):** Used to plan the trimmed 6-table MySQL schema and REST API structure, scaffold the Express backend and React Vite dashboard, write Dockerfiles/Nginx/Docker Compose configs, generate OpenAPI documentation and `requests.http` samples, and verify the containerized stack end to end. All architecture choices, security checks, and testing flows were reviewed and verified locally.
