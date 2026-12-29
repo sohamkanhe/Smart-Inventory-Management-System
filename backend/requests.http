@@ -1,0 +1,124 @@
+### SmartStock Inventory & Order Management API — Sample Requests
+### Compatible with VS Code REST Client / IntelliJ HTTP Client
+
+@baseUrl = http://localhost:5000/api
+@token = paste_jwt_token_here
+
+### 1. Health Check
+GET {{baseUrl}}/health
+
+### 2. Login as Admin (local seed account)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@smartstock.local",
+  "password": "Admin@123"
+}
+
+### 3. Get Current Profile
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### 4. Create Staff Account (Admin only)
+POST {{baseUrl}}/auth/register
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Priya Patel",
+  "email": "priya@smartstock.local",
+  "password": "Staff@1234",
+  "role": "staff"
+}
+
+### 5. List Products (with search & lowStock filter)
+GET {{baseUrl}}/products?lowStock=true
+Authorization: Bearer {{token}}
+
+### 6. Create Product (Admin only)
+POST {{baseUrl}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sku": "EL-MN-901",
+  "name": "27-inch IPS Monitor",
+  "category": "Electronics",
+  "price": 12499,
+  "stock_qty": 15,
+  "low_stock_threshold": 5,
+  "supplier_id": 1
+}
+
+### 7. List Suppliers
+GET {{baseUrl}}/suppliers
+Authorization: Bearer {{token}}
+
+### 8. Stock In
+POST {{baseUrl}}/inventory/stock-in
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "product_id": 2,
+  "quantity": 10,
+  "notes": "Restock delivery batch #42"
+}
+
+### 9. Stock Out
+POST {{baseUrl}}/inventory/stock-out
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "product_id": 1,
+  "quantity": 2,
+  "notes": "Damaged unit write-off"
+}
+
+### 10. Low-Stock Alerts
+GET {{baseUrl}}/inventory/alerts
+Authorization: Bearer {{token}}
+
+### 11. Inventory Transaction History
+GET {{baseUrl}}/inventory/transactions
+Authorization: Bearer {{token}}
+
+### 12. Create Customer Order (Transactional Stock Deduction)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "customer_name": "Rohan Enterprises",
+  "items": [
+    { "product_id": 1, "quantity": 2 },
+    { "product_id": 5, "quantity": 5 }
+  ]
+}
+
+### 13. List Orders
+GET {{baseUrl}}/orders?status=pending
+Authorization: Bearer {{token}}
+
+### 14. Confirm Order
+PATCH {{baseUrl}}/orders/1/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}
+
+### 15. Cancel Order (Restores Stock Atomically)
+POST {{baseUrl}}/orders/1/cancel
+Authorization: Bearer {{token}}
+
+### 16. Analytics Summary
+GET {{baseUrl}}/analytics/summary
+Authorization: Bearer {{token}}
+
+### 17. Monthly Sales Chart Data
+GET {{baseUrl}}/analytics/monthly-sales
+Authorization: Bearer {{token}}
