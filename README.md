@@ -99,6 +99,7 @@ npm test
 
 ## API Documentation & Sample Requests
 
+- **Full Markdown Docs:** See [API_DOCS.md](API_DOCS.md)
 - **Swagger / OpenAPI UI:** Visit `http://localhost:5000/api/docs` or `http://localhost:5173/api/docs`.
 - **Ready-to-run HTTP requests:** See [backend/requests.http](backend/requests.http).
 
