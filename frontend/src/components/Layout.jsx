@@ -6,6 +6,7 @@ import {
   Boxes,
   Truck,
   Users,
+  Sparkles,
   LogOut,
   Menu,
   BookOpen,
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { id: 'orders', label: 'Orders', icon: ShoppingCart },
   { id: 'inventory', label: 'Inventory', icon: Boxes },
   { id: 'suppliers', label: 'Suppliers', icon: Truck },
+  { id: 'chat', label: 'AI Assistant', icon: Sparkles },
   { id: 'staff', label: 'Staff Accounts', icon: Users, adminOnly: true },
 ];
 

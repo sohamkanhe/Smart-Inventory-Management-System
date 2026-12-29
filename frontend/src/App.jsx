@@ -9,6 +9,7 @@ import { OrdersPage } from './pages/OrdersPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { SuppliersPage } from './pages/SuppliersPage';
 import { StaffPage } from './pages/StaffPage';
+import { ChatPage } from './pages/ChatPage';
 
 export default function App() {
   const { user, loading } = useAuth();
@@ -51,6 +52,8 @@ export default function App() {
         return <InventoryPage notify={notify} onLowStockChange={setLowStockCount} />;
       case 'suppliers':
         return <SuppliersPage notify={notify} />;
+      case 'chat':
+        return <ChatPage notify={notify} />;
       case 'staff':
         return user.role === 'admin' ? (
           <StaffPage notify={notify} />

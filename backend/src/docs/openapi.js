@@ -25,6 +25,7 @@ const openApiSpec = {
     { name: 'Inventory' },
     { name: 'Orders' },
     { name: 'Analytics' },
+    { name: 'AI Chat' },
   ],
   paths: {
     '/api/health': {
@@ -360,6 +361,43 @@ const openApiSpec = {
         tags: ['Analytics'],
         summary: 'Monthly non-cancelled order count and revenue',
         responses: { 200: { description: 'Monthly sales series' } },
+      },
+    },
+    '/api/chat/history': {
+      get: {
+        tags: ['AI Chat'],
+        summary: 'Get the authenticated user own AI chat history (isolated per user)',
+        responses: { 200: { description: 'Chat messages belonging only to the logged-in user' } },
+      },
+      delete: {
+        tags: ['AI Chat'],
+        summary: 'Clear the authenticated user own AI chat history',
+        responses: { 200: { description: 'User chat history cleared' } },
+      },
+    },
+    '/api/chat/ask': {
+      post: {
+        tags: ['AI Chat'],
+        summary: 'Convert a plain-English question into a safe read-only SQL query via Gemini, run it on MySQL, and save the reply to the user own chat history',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['question'],
+                properties: {
+                  question: { type: 'string', example: 'Which products are currently low on stock?' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Generated SQL, preview rows, and natural-language answer' },
+          400: { description: 'Rejected by validation or SQL safety guardrails' },
+          503: { description: 'GEMINI_API_KEY not configured' },
+        },
       },
     },
   },

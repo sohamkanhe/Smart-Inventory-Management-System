@@ -23,7 +23,7 @@ function errorHandler(err, req, res, _next) {
     message = 'Malformed JSON request body.';
   }
 
-  if (statusCode >= 500 && process.env.NODE_ENV === 'production') {
+  if (statusCode >= 500 && process.env.NODE_ENV === 'production' && !err.isOperational) {
     message = 'Internal server error';
     details = undefined;
   }

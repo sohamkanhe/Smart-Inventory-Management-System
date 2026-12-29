@@ -122,3 +122,20 @@ Authorization: Bearer {{token}}
 ### 17. Monthly Sales Chart Data
 GET {{baseUrl}}/analytics/monthly-sales
 Authorization: Bearer {{token}}
+
+### 18. AI Chat — Ask Natural-Language Question (Requires GEMINI_API_KEY)
+POST {{baseUrl}}/chat/ask
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "question": "Which products are currently low on stock?"
+}
+
+### 19. AI Chat — Get Current User's Private Chat History
+GET {{baseUrl}}/chat/history
+Authorization: Bearer {{token}}
+
+### 20. AI Chat — Clear Current User's Private Chat History
+DELETE {{baseUrl}}/chat/history
+Authorization: Bearer {{token}}

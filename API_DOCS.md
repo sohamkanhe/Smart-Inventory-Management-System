@@ -50,6 +50,9 @@ Authorization: Bearer <TOKEN>
 | Analytics | `GET /api/analytics/summary` | Auth | KPI summary counts & sales |
 | Analytics | `GET /api/analytics/sales?period=` | Auth | `daily`, `weekly`, or `monthly` sales chart data |
 | Analytics | `GET /api/analytics/monthly-sales` | Auth | Monthly revenue & order counts |
+| AI Chat | `POST /api/chat/ask` | Auth | Gemini NL→SQL query (read-only) + save to user history |
+| AI Chat | `GET /api/chat/history` | Auth | Get only the logged-in user's chat history |
+| AI Chat | `DELETE /api/chat/history` | Auth | Clear only the logged-in user's chat history |
 
 ---
 
@@ -199,5 +202,22 @@ curl http://localhost:5000/api/analytics/summary \
   -H "Authorization: Bearer <TOKEN>"
 
 curl "http://localhost:5000/api/analytics/sales?period=weekly" \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+### 15. AI Chat Assistant (Per-User NL→SQL via Gemini)
+*(Requires `GEMINI_API_KEY` set in `.env` — never commit a real key.)*
+```bash
+curl -X POST http://localhost:5000/api/chat/ask \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Which products are currently low on stock?"}'
+
+# Fetch only the logged-in user's private chat history
+curl http://localhost:5000/api/chat/history \
+  -H "Authorization: Bearer <TOKEN>"
+
+# Clear only the logged-in user's private chat history
+curl -X DELETE http://localhost:5000/api/chat/history \
   -H "Authorization: Bearer <TOKEN>"
 ```

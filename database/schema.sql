@@ -103,3 +103,18 @@ CREATE TABLE IF NOT EXISTS inventory_transactions (
   CONSTRAINT fk_inv_tx_user FOREIGN KEY (created_by)
     REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ai_chat_messages (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id INT UNSIGNED NOT NULL,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  generated_sql TEXT NULL,
+  row_count INT NOT NULL DEFAULT 0,
+  result_preview JSON NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_ai_chat_user_created (user_id, created_at),
+  CONSTRAINT fk_ai_chat_user FOREIGN KEY (user_id)
+    REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

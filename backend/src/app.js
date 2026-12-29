@@ -14,6 +14,7 @@ const suppliersRoutes = require('./modules/suppliers/suppliers.routes');
 const inventoryRoutes = require('./modules/inventory/inventory.routes');
 const ordersRoutes = require('./modules/orders/orders.routes');
 const analyticsRoutes = require('./modules/analytics/analytics.routes');
+const chatRoutes = require('./modules/chat/chat.routes');
 
 const app = express();
 
@@ -53,6 +54,7 @@ app.use('/api/suppliers', suppliersRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/orders', ordersRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/chat', chatRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

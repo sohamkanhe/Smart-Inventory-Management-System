@@ -17,8 +17,9 @@ Shopkeepers and staff can manage products, monitor live stock levels, process mu
 - **Inventory Management:** Stock-in and stock-out operations, full stock transaction ledger, and real-time low-stock alerts computed directly against each product's threshold.
 - **Order Management:** Multi-item customer order creation inside a **MySQL transaction** (`SELECT ... FOR UPDATE` row locking ordered by product ID to prevent overselling and deadlocks), order status workflow (`pending` → `confirmed` → `delivered`), and transactional cancellation that automatically restores stock.
 - **Supplier Management:** Add and list suppliers linked to active products.
-- **Analytics Dashboard:** Total products, total units in stock, total orders, pending orders, total sales (excluding cancelled orders), low-stock count, and monthly sales bar chart.
-- **Authentication & RBAC:** JWT authentication with `admin` and `staff` roles (`admin` manages products, suppliers, and staff accounts; both roles manage stock movements, orders, and analytics).
+- **Analytics Dashboard:** Total products, total units in stock, total orders, pending orders, total sales (excluding cancelled orders), low-stock count, and daily/weekly/monthly sales bar chart.
+- **AI Data Assistant (NL→SQL Chat):** Dedicated chat section powered by the **Gemini API** that converts plain-English questions into safe, read-only MySQL `SELECT` queries (blocks write/DDL statements and restricted tables like `users` / `password_hash`, enforces `LIMIT 100`). Chat history is persisted in MySQL (`ai_chat_messages`) and strictly scoped per `user_id`, so each user only sees their own conversations after logging in.
+- **Authentication & RBAC:** JWT authentication with `admin` and `staff` roles (`admin` manages products, suppliers, and staff accounts; both roles manage stock movements, orders, analytics, and their own AI chat history).
 
 ---
 
@@ -86,7 +87,12 @@ docker compose down -v        # Stop & wipe MySQL volume for a fresh re-seed
 - **Staff:** `staff@smartstock.local` / `Staff@123`
 
 ### Environment Configuration
-`docker-compose.yml` provides local development defaults so you can boot immediately. Before any non-local deployment, supply your own secrets via a `.env` file (gitignored) — see [backend/.env.example](backend/.env.example).
+`docker-compose.yml` provides local development defaults so you can boot immediately. Before any non-local deployment (or to enable the **AI Assistant** NL→SQL chat), supply your own secrets via a root `.env` file (gitignored) — see [backend/.env.example](backend/.env.example):
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-2.5-flash
+```
+Then restart with `docker compose up -d`. Never commit real API keys or passwords to GitHub.
 
 ### Running Integration Tests
 With the Docker stack running:
@@ -131,6 +137,9 @@ npm test
 | Analytics | `GET /api/analytics/summary` | Auth | KPI summary counts & sales |
 | Analytics | `GET /api/analytics/sales?period=` | Auth | `daily`, `weekly`, or `monthly` sales chart data |
 | Analytics | `GET /api/analytics/monthly-sales` | Auth | Monthly revenue & order counts |
+| AI Chat | `POST /api/chat/ask` | Auth | Gemini NL→SQL query (read-only) + save to user history |
+| AI Chat | `GET /api/chat/history` | Auth | Get only the logged-in user's chat history |
+| AI Chat | `DELETE /api/chat/history` | Auth | Clear only the logged-in user's chat history |
 
 ### Sample Requests (`curl`)
 
@@ -219,6 +228,20 @@ curl http://localhost:5000/api/analytics/summary \
   -H "Authorization: Bearer <TOKEN>"
 
 curl "http://localhost:5000/api/analytics/sales?period=weekly" \
+  -H "Authorization: Bearer <TOKEN>"
+```
+
+#### 11. AI Chat Assistant (Per-User NL→SQL via Gemini)
+```bash
+curl -X POST http://localhost:5000/api/chat/ask \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Which products are currently low on stock?"}'
+
+curl http://localhost:5000/api/chat/history \
+  -H "Authorization: Bearer <TOKEN>"
+
+curl -X DELETE http://localhost:5000/api/chat/history \
   -H "Authorization: Bearer <TOKEN>"
 ```
 
